@@ -168,7 +168,7 @@ private fun SummaryLedger(stats: ReportStats) {
                 StatColumn(
                     label = "Movies",
                     headline = ledgerTime(formatMinutes(stats.movieMinutes)),
-                    detail = "${stats.movieCount} watched · avg ${formatRating(stats.movieAvgRating)}",
+                    //detail = "${stats.movieCount} watched · avg ${formatRating(stats.movieAvgRating)}",
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 14.dp),
@@ -182,7 +182,7 @@ private fun SummaryLedger(stats: ReportStats) {
                 StatColumn(
                     label = "TV",
                     headline = ledgerTime(formatMinutes(stats.tvMinutes)),
-                    detail = "${plural(stats.showCount, "show")} · ${plural(stats.episodeCount, "ep", "eps")} · avg ${formatRating(stats.tvAvgRating)}",
+                    //detail = "${plural(stats.showCount, "show")} · ${plural(stats.episodeCount, "ep", "eps")} · avg ${formatRating(stats.tvAvgRating)}",
                     modifier = Modifier
                         .weight(1f)
                         .padding(start = 14.dp),
@@ -196,7 +196,7 @@ private fun SummaryLedger(stats: ReportStats) {
 private fun StatColumn(
     label: String,
     headline: String,
-    detail: String,
+    //detail: String,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -212,12 +212,12 @@ private fun StatColumn(
             color = TextPrimary,
             maxLines = 2,
         )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.labelMedium,
-            color = TextMuted,
-        )
+//        Spacer(Modifier.height(6.dp))
+//        Text(
+//            text = detail,
+//            style = MaterialTheme.typography.labelMedium,
+//            color = TextMuted,
+//        )
     }
 }
 
