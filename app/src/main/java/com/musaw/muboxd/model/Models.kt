@@ -79,6 +79,7 @@ data class ReportStats(
     val tvMinutes: Long,
     val tvAvgRating: Double?,
     val histogram: List<RatingBucket>,
+    val topRated: List<MediaItem> = emptyList(),
 ) {
     companion object {
         fun from(items: List<MediaItem>): ReportStats {
@@ -94,6 +95,7 @@ data class ReportStats(
                 tvMinutes = shows.sumOf { it.watchedMinutes },
                 tvAvgRating = shows.mapNotNull { it.rating }.averageOrNull(),
                 histogram = (1..10).map { r -> RatingBucket(r, watched.count { it.rating == r }) },
+                topRated = watched.filter { it.rating != null }.sortedByDescending { it.rating },
             )
         }
 

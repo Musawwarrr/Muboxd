@@ -1,25 +1,39 @@
 package com.musaw.muboxd.ui
 
 import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,6 +46,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.musaw.muboxd.AppContainer
+import com.musaw.muboxd.R
 import com.musaw.muboxd.model.MediaType
 import com.musaw.muboxd.ui.detail.DetailViewModel
 import com.musaw.muboxd.ui.detail.MovieDetailScreen
@@ -43,6 +58,8 @@ import com.musaw.muboxd.ui.report.ReportViewModel
 import com.musaw.muboxd.ui.search.SearchScreen
 import com.musaw.muboxd.ui.search.SearchViewModel
 import com.musaw.muboxd.ui.theme.Amber
+import com.musaw.muboxd.ui.theme.HairlineSoft
+import com.musaw.muboxd.ui.theme.TextMuted
 import com.musaw.muboxd.util.vmFactory
 
 object Routes {
@@ -64,12 +81,16 @@ object Routes {
         }
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector)
+private data class Tab(
+    val route: String,
+    val label: String,
+    @DrawableRes val iconRes: Int,
+)
 
 private val tabs = listOf(
-    Tab(Routes.MOVIES, "Movies", Icons.Filled.PlayArrow),
-    Tab(Routes.TV, "TV", Icons.AutoMirrored.Filled.List),
-    Tab(Routes.REPORT, "Report", Icons.Filled.Star),
+    Tab(Routes.MOVIES, "Movies", R.drawable.ic_movies),
+    Tab(Routes.TV, "TV", R.drawable.ic_tv),
+    Tab(Routes.REPORT, "Report", R.drawable.ic_report),
 )
 
 @Composable
@@ -90,29 +111,10 @@ fun MuboxdRoot(container: AppContainer) {
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp,
-                    ) {
-                        tabs.forEach { tab ->
-                            NavigationBarItem(
-                                selected = currentRoute == tab.route,
-                                onClick = { navigateToTab(navController, tab.route, currentRoute) },
-                                icon = { Icon(tab.icon, contentDescription = null) },
-                                label = { Text(tab.label) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = Amber,
-                                    selectedTextColor = Amber,
-                                    indicatorColor = Amber.copy(alpha = 0.14f),
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
-                            )
-                        }
-                    }
-                }
+                MuboxdBottomBar(
+                    currentRoute = currentRoute,
+                    onSelect = { route -> navigateToTab(navController, route, currentRoute) },
+                )
             }
         },
     ) { padding ->
@@ -217,6 +219,75 @@ fun MuboxdRoot(container: AppContainer) {
                     viewModel = detailViewModel,
                     onBack = { navController.popBackStack() },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MuboxdBottomBar(
+    currentRoute: String?,
+    onSelect: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        HorizontalDivider(thickness = 1.dp, color = HairlineSoft)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .height(64.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEach { tab ->
+                val selected = currentRoute == tab.route
+                val tint by animateColorAsState(
+                    targetValue = if (selected) Amber else TextMuted,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "tabTint",
+                )
+                val indicator by animateColorAsState(
+                    targetValue = if (selected) Amber else Color.Transparent,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "tabIndicator",
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            onClick = { onSelect(tab.route) },
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(tab.iconRes),
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(23.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = tint,
+                    )
+                    Spacer(Modifier.height(5.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(14.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(indicator),
+                    )
+                }
             }
         }
     }

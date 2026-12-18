@@ -18,13 +18,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.musaw.muboxd.model.MediaItem
 import com.musaw.muboxd.model.MediaType
 import com.musaw.muboxd.model.WatchStatus
 import com.musaw.muboxd.ui.theme.Amber
+import com.musaw.muboxd.ui.theme.SurfaceHigh
+import com.musaw.muboxd.ui.theme.TextMuted
 
 @Composable
 fun PosterCard(
@@ -37,9 +39,9 @@ fun PosterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(10.dp))
                 .clickable(onClick = onClick)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(SurfaceHigh),
         ) {
             PosterImage(
                 path = item.posterPath,
@@ -64,7 +66,7 @@ fun PosterCard(
                         .fillMaxWidth()
                         .height(3.dp),
                     color = Amber,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    trackColor = Color.Black.copy(alpha = 0.55f),
                     gapSize = 0.dp,
                     drawStopIndicator = {},
                 )
@@ -77,20 +79,21 @@ fun PosterCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(start = 2.dp, end = 2.dp, top = 7.dp),
+                .padding(start = 2.dp, end = 2.dp, top = 8.dp),
         ) {
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(1.dp))
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitleFor(item),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                color = TextMuted,
+                maxLines = 1,
             )
         }
     }

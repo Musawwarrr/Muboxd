@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musaw.muboxd.model.WatchStatus
+import com.musaw.muboxd.ui.theme.Amber
 
 @Composable
 fun MovieDetailScreen(
@@ -26,7 +27,7 @@ fun MovieDetailScreen(
     val movie = item
     if (movie == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = Amber, strokeWidth = 2.5.dp)
         }
         return
     }
@@ -39,7 +40,7 @@ fun MovieDetailScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 StatusSelector(status = movie.status, onChange = viewModel::setStatus)
             }
         }

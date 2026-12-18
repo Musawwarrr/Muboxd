@@ -12,18 +12,18 @@ class FormatTest {
 
     @Test
     fun `minutes format under an hour`() {
-        assertEquals("45m", formatMinutes(45))
+        assertEquals("0 hrs 45 mins", formatMinutes(45))
         assertEquals("0m", formatMinutes(0))
     }
 
     @Test
     fun `minutes format whole hours`() {
-        assertEquals("2h", formatMinutes(120))
+        assertEquals("2 hrs 0 mins", formatMinutes(120))
     }
 
     @Test
     fun `minutes format hours and minutes`() {
-        assertEquals("6h 52m", formatMinutes(412))
+        assertEquals("6 hrs 52 mins", formatMinutes(412))
     }
 
     @Test

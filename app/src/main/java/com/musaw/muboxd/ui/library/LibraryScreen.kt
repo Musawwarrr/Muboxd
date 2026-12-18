@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,16 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,13 +28,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.musaw.muboxd.R
 import com.musaw.muboxd.model.MediaItem
 import com.musaw.muboxd.model.MediaType
 import com.musaw.muboxd.model.WatchStatus
 import com.musaw.muboxd.ui.components.EmptyState
 import com.musaw.muboxd.ui.components.PosterCard
+import com.musaw.muboxd.ui.components.SegmentedSwitch
+import com.musaw.muboxd.ui.theme.Amber
+import com.musaw.muboxd.ui.theme.OnPrimaryInk
+import com.musaw.muboxd.ui.theme.TextMuted
 
 @Composable
 fun LibraryScreen(
@@ -58,47 +64,45 @@ fun LibraryScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(start = 20.dp, end = 20.dp, top = 20.dp),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = "${watchlist.size} in watchlist · ${watched.size} watched",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = Amber, fontWeight = FontWeight.SemiBold)) {
+                            append(watchlist.size.toString())
+                        }
+                        append(" in watchlist · ")
+                        withStyle(SpanStyle(color = Amber, fontWeight = FontWeight.SemiBold)) {
+                            append(watched.size.toString())
+                        }
+                        append(" watched")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                )
             }
 
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-            ) {
-                SegmentedButton(
-                    selected = status == WatchStatus.WATCHLIST,
-                    onClick = { status = WatchStatus.WATCHLIST },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    colors = segmentedColors(),
-                    label = { Text("Watchlist") },
-                )
-                SegmentedButton(
-                    selected = status == WatchStatus.WATCHED,
-                    onClick = { status = WatchStatus.WATCHED },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    colors = segmentedColors(),
-                    label = { Text("Watched") },
-                )
-            }
+            SegmentedSwitch(
+                options = listOf("Watchlist", "Watched"),
+                selectedIndex = if (status == WatchStatus.WATCHLIST) 0 else 1,
+                onSelect = { index ->
+                    status = if (index == 0) WatchStatus.WATCHLIST else WatchStatus.WATCHED
+                },
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 6.dp),
+            )
 
             if (shown.isEmpty()) {
                 EmptyState(
-                    icon = if (type == MediaType.MOVIE) Icons.Filled.PlayArrow else Icons.AutoMirrored.Filled.List,
+                    icon = if (type == MediaType.MOVIE) {
+                        ImageVector.vectorResource(R.drawable.ic_movies)
+                    } else {
+                        ImageVector.vectorResource(R.drawable.ic_tv)
+                    },
                     title = if (status == WatchStatus.WATCHED) {
                         if (type == MediaType.MOVIE) "No movies watched yet" else "No shows watched yet"
                     } else {
@@ -114,10 +118,12 @@ fun LibraryScreen(
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 104.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
                 ) {
                     items(shown, key = { it.id }) { item ->
                         PosterCard(item = item, onClick = { onOpen(item.id) })
@@ -131,20 +137,17 @@ fun LibraryScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(20.dp),
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("Add") },
+            shape = RoundedCornerShape(50),
+            containerColor = Amber,
+            contentColor = OnPrimaryInk,
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = 0.dp,
+                pressedElevation = 0.dp,
+                focusedElevation = 0.dp,
+                hoveredElevation = 0.dp,
+            ),
+            icon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.height(20.dp)) },
+            text = { Text("Add", style = MaterialTheme.typography.labelLarge) },
         )
     }
 }
-
-@Composable
-private fun segmentedColors() = SegmentedButtonDefaults.colors(
-    activeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-    activeContentColor = MaterialTheme.colorScheme.primary,
-    activeBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-    inactiveContainerColor = Color.Transparent,
-    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    inactiveBorderColor = MaterialTheme.colorScheme.outline,
-)

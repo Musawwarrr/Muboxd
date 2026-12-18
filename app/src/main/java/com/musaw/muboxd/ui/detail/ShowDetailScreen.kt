@@ -1,34 +1,42 @@
 package com.musaw.muboxd.ui.detail
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,8 +60,19 @@ import com.musaw.muboxd.model.EpisodeItem
 import com.musaw.muboxd.model.MediaItem
 import com.musaw.muboxd.model.SeasonGroup
 import com.musaw.muboxd.model.WatchStatus
+import com.musaw.muboxd.ui.components.CircleIconButton
 import com.musaw.muboxd.ui.components.InlineError
+import com.musaw.muboxd.ui.components.SectionTitle
+import com.musaw.muboxd.ui.components.TonalIconButton
 import com.musaw.muboxd.ui.theme.Amber
+import com.musaw.muboxd.ui.theme.Hairline
+import com.musaw.muboxd.ui.theme.HairlineSoft
+import com.musaw.muboxd.ui.theme.Ink
+import com.musaw.muboxd.ui.theme.SurfaceHigh
+import com.musaw.muboxd.ui.theme.SurfaceRaised
+import com.musaw.muboxd.ui.theme.TextFaint
+import com.musaw.muboxd.ui.theme.TextMuted
+import com.musaw.muboxd.ui.theme.TextPrimary
 import com.musaw.muboxd.util.formatRuntime
 
 @Composable
@@ -63,7 +86,7 @@ fun ShowDetailScreen(
     val show = item
     if (show == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            CircularProgressIndicator(color = Amber, strokeWidth = 2.5.dp)
         }
         return
     }
@@ -87,9 +110,9 @@ fun ShowDetailScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 StatusSelector(status = show.status, onChange = viewModel::setStatus)
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(18.dp))
                 EpisodeProgress(show)
             }
         }
@@ -106,30 +129,33 @@ fun ShowDetailScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+                    .padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
+                SectionTitle(
                     text = "Seasons",
-                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
                 if (viewModel.syncing) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .padding(12.dp)
-                            .size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    IconButton(onClick = viewModel::retry) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
-                            contentDescription = "Refresh episodes from TMDB",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Box(
+                        modifier = Modifier.size(48.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.2.dp,
+                            color = Amber,
                         )
                     }
+                } else {
+                    CircleIconButton(
+                        icon = Icons.Filled.Refresh,
+                        contentDescription = "Refresh episodes from TMDB",
+                        onClick = viewModel::retry,
+                        tint = TextMuted,
+                        containerColor = SurfaceRaised,
+                        borderColor = Hairline,
+                    )
                 }
             }
         }
@@ -139,7 +165,7 @@ fun ShowDetailScreen(
             item {
                 InlineError(
                     message = error,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                 )
             }
         }
@@ -149,7 +175,7 @@ fun ShowDetailScreen(
                 Text(
                     text = "No episodes stored yet. Tap refresh to pull them from TMDB.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = TextMuted,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
             }
@@ -178,7 +204,7 @@ fun ShowDetailScreen(
 
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(24.dp))
                 OverviewSection(show.overview)
                 Spacer(Modifier.height(28.dp))
                 RemoveButton(onRemove = { viewModel.remove(onBack) })
@@ -193,17 +219,17 @@ private fun EpisodeProgress(show: MediaItem) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "Episodes watched",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+                color = TextMuted,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = "${show.watchedEpisodes} / ${show.totalEpisodes}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                color = Amber,
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         LinearProgressIndicator(
             progress = { show.progress },
             modifier = Modifier
@@ -211,7 +237,7 @@ private fun EpisodeProgress(show: MediaItem) {
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
             color = Amber,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            trackColor = SurfaceHigh,
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
@@ -227,16 +253,29 @@ private fun SeasonCard(
     onToggleEpisode: (EpisodeItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "seasonChevron",
+    )
+    val seasonProgress = if (group.total > 0) group.watchedCount.toFloat() / group.total else 0f
+
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceRaised),
+        border = BorderStroke(1.dp, Hairline),
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onToggleExpanded)
-                    .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    .toggleable(
+                        value = expanded,
+                        role = Role.Button,
+                        onValueChange = { onToggleExpanded() },
+                    )
+                    .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -244,42 +283,70 @@ private fun SeasonCard(
                         text = "Season ${group.number}",
                         style = MaterialTheme.typography.titleMedium,
                     )
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = "${group.watchedCount} of ${group.total} watched",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = TextMuted,
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(88.dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(1.5.dp))
+                            .background(SurfaceHigh),
+                    ) {
+                        if (seasonProgress > 0f) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth(seasonProgress)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(1.5.dp))
+                                    .background(Amber),
+                            )
+                        }
+                    }
                 }
-                IconButton(onClick = { onMarkSeason(!group.allWatched) }) {
-                    Icon(
-                        imageVector = if (group.allWatched) Icons.Filled.CheckCircle else Icons.Filled.Check,
-                        contentDescription = if (group.allWatched) {
-                            "Mark this season unwatched"
-                        } else {
-                            "Mark this season watched"
-                        },
-                        tint = if (group.allWatched) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
-                Icon(
-                    imageVector = if (expanded) {
-                        Icons.Filled.KeyboardArrowUp
+                TonalIconButton(
+                    icon = if (group.allWatched) Icons.Filled.CheckCircle else Icons.Filled.Check,
+                    contentDescription = if (group.allWatched) {
+                        "Mark this season unwatched"
                     } else {
-                        Icons.Filled.KeyboardArrowDown
+                        "Mark this season watched"
                     },
+                    onClick = { onMarkSeason(!group.allWatched) },
+                    tint = if (group.allWatched) Amber else TextMuted,
+                    containerColor = SurfaceHigh,
+                    borderColor = Hairline,
+                    shape = CircleShape,
+                )
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse season" else "Expand season",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = TextMuted,
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .size(24.dp)
+                        .rotate(chevronRotation),
                 )
             }
 
-            if (expanded) {
-                group.episodes.forEach { episode ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    EpisodeRow(episode = episode, onToggle = { onToggleEpisode(episode) })
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(animationSpec = tween(durationMillis = 200)) +
+                    fadeIn(animationSpec = tween(durationMillis = 150)),
+                exit = shrinkVertically(animationSpec = tween(durationMillis = 180)) +
+                    fadeOut(animationSpec = tween(durationMillis = 120)),
+            ) {
+                Column {
+                    group.episodes.forEach { episode ->
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = HairlineSoft,
+                        )
+                        EpisodeRow(episode = episode, onToggle = { onToggleEpisode(episode) })
+                    }
                 }
             }
         }
@@ -291,32 +358,53 @@ private fun EpisodeRow(episode: EpisodeItem, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(start = 6.dp, end = 16.dp, top = 2.dp, bottom = 2.dp),
+            .toggleable(
+                value = episode.watched,
+                role = Role.Checkbox,
+                onValueChange = { onToggle() },
+            )
+            .padding(start = 14.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(
-            checked = episode.watched,
-            onCheckedChange = { onToggle() },
-            colors = CheckboxDefaults.colors(
-                checkedColor = Amber,
-                checkmarkColor = MaterialTheme.colorScheme.onPrimary,
-                uncheckedColor = MaterialTheme.colorScheme.outline,
-            ),
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .clip(CircleShape)
+                .background(if (episode.watched) Amber else Color.Transparent)
+                .border(
+                    width = 1.5.dp,
+                    color = if (episode.watched) Amber else Hairline,
+                    shape = CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (episode.watched) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = Ink,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = episode.episodeNumber.toString().padStart(2, '0'),
+            style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+            color = if (episode.watched) TextFaint else TextMuted,
+            modifier = Modifier.widthIn(min = 26.dp),
         )
+        Spacer(Modifier.width(6.dp))
         Column(
             Modifier
                 .weight(1f)
-                .padding(vertical = 10.dp),
+                .padding(vertical = 2.dp),
         ) {
             Text(
-                text = "${episode.episodeNumber}. ${episode.name}",
+                text = episode.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (episode.watched) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                fontWeight = if (episode.watched) FontWeight.Normal else FontWeight.Medium,
+                color = if (episode.watched) TextMuted else TextPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -329,7 +417,7 @@ private fun EpisodeRow(episode: EpisodeItem, onToggle: () -> Unit) {
                 Text(
                     text = meta,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (episode.watched) TextFaint else TextMuted,
                 )
             }
         }
